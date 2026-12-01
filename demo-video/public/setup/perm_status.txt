@@ -1,0 +1,4 @@
+Accessibility (use your mouse and keyboard): ✅ on
+Screen Recording (see your screen):          ✅ on
+Test screenshot:                             not checked yet
+Next: run `cua-driver permissions grant`.

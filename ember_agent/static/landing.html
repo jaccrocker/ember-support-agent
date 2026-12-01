@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ember Support Agent: a small model that sits in the support chat for you</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ember works a retailer's support chat for you, asks before it accepts anything, and hands you every check, limit or block.">
+<style>
+:root{--ink:#1c1917;--mute:#57534e;--line:#e7e5e4;--bg:#fafaf9;--ember:#c2410c;--ok:#15803d}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+nav{padding:16px 0;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+nav b{letter-spacing:.02em}
+.hero{padding:56px 0 40px}
+.tag{display:inline-block;font-size:13px;color:var(--ember);border:1px solid #fdba74;background:#fff7ed;border-radius:99px;padding:3px 12px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.1;margin:18px 0 16px;letter-spacing:-.02em}
+.lede{font-size:20px;color:var(--mute);margin:0 0 28px}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;font-weight:600}
+.btn:hover{background:#000}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px}
+section{padding:30px 0;border-top:1px solid var(--line)}
+h2{font-size:24px;margin:0 0 12px;letter-spacing:-.01em}
+p{margin:0 0 14px}
+ol,ul{padding-left:22px;margin:0 0 14px}li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15.5px;margin:8px 0}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.stat div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--ember)}
+.stat span{font-size:13px;color:var(--mute)}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:560px){.stat{grid-template-columns:1fr}.btn.alt{margin:10px 0 0}th,td{padding:8px 6px}}
+</style></head><body>
+<div class="wrap">
+<nav><b>Ember Support Agent</b><a href="/demo">Try the demo</a></nav>
+
+<header class="hero">
+<span class="tag">Built on Muse Ember for the Meta Muse Ember hackathon</span>
+<h1>Your order is late. Ember sits in the support chat so you do not have to.</h1>
+<p class="lede">A small AI agent that reads your case, argues it politely in the normal support chat, pushes for a fair concession, and asks you before it accepts anything.</p>
+<a class="btn" href="/demo">Watch Ember work a case</a><a class="btn alt" href="#guardrails">See the guardrails</a>
+</header>
+
+<section>
+<h2>The problem</h2>
+<p>Late deliveries, missed credits and double charges are worth fixing. Each one costs a support chat, so most people let them go. The money is small and the time is not, and companies count on that.</p>
+</section>
+
+<section>
+<h2>What Ember does</h2>
+<ol>
+<li><b>Reads the case.</b> Paste the delay email. Ember pulls out the merchant, the item, the promise, what went wrong and what is already fixed, then sets an ask ladder of fair remedies, smallest first.</li>
+<li><b>Works the chat.</b> Each turn it reads only the newest lines and picks one move: send a message, wait, ask you, hand a step to you, or finish.</li>
+<li><b>Asks before it accepts.</b> When the rep makes an offer, you get an approval prompt. Nothing is accepted until you tap Approve.</li>
+<li><b>Reports the result.</b> You see what was asked, what was won, and what the run cost in model spend.</li>
+</ol>
+</section>
+
+<section id="guardrails">
+<h2>Guardrails that live in code</h2>
+<p>These checks run on every line of the chat, whatever the model decides. They are not just instructions in a prompt.</p>
+<table>
+<tr><th>Situation</th><th>What Ember does</th></tr>
+<tr><td>A human verification check or CAPTCHA appears</td><td>Stops and hands the check to you. It never tries to get around it.</td></tr>
+<tr><td>The merchant says a limit is reached</td><td>Stops and tells you what is waiting for you.</td></tr>
+<tr><td>The account or chat is blocked</td><td>Stops and hands it back. No workaround.</td></tr>
+<tr><td>The rep makes an offer</td><td>Holds any acceptance until you approve. A premature "yes" from the model is turned into an approval prompt.</td></tr>
+<tr><td>The run loops</td><td>A 12 step cap ends it.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Built to fit a $10 budget</h2>
+<p>Every model call runs on Muse Ember through the Meta Model API. The design keeps each case small.</p>
+<div class="stat">
+<div><b>6</b><span>newest chat lines sent to the model</span></div>
+<div><b>12</b><span>step cap per case</span></div>
+<div><b>$10</b><span>total budget, tracked on a ledger</span></div>
+</div>
+<p>Ember never sees screenshots, passwords or full pages. A spend meter shows calls, tokens and dollars for each run.</p>
+</section>
+
+<section>
+<h2>Where it came from</h2>
+<div class="card">
+<p>On 11/26/26 a paper towel order with paid fast delivery arrived late. The shipping fee came back automatically. Getting anything beyond that meant sitting in a support chat. This project turns that chat into something an agent can sit through, with the person still in charge of every decision that is theirs.</p>
+</div>
+</section>
+
+<section>
+<h2>About this demo</h2>
+<p>Re-creates a real case with a scripted retailer. Muse Ember runs live in the recorded demo. This public site runs a scripted stand-in for the planner so anyone can try it without spending the API budget; live runs on Muse Ember happen from the command line and are described in the repository.</p>
+<p><a class="btn" href="/demo">Start the demo</a></p>
+</section>
+
+<footer>Ember Support Agent. A solo entry for the Meta Muse Ember hackathon. No order numbers, names or addresses appear anywhere on this site.</footer>
+</div></body></html>

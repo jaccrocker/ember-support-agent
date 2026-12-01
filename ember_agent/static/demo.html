@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ember demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f5f4;color:#1c1917}
+header{padding:12px 20px;background:#1c1917;color:#fafaf9;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header a{color:#fafaf9}#mode{font-size:13px;opacity:.8}
+.fn{margin:10px 20px 18px;font-size:12.5px;color:#6b7280}
+.picker{padding:14px 16px 0;display:flex;gap:8px;flex-wrap:wrap}
+.scn{font:inherit;text-align:left;background:#fff;border:2px solid #e7e5e4;border-radius:10px;padding:10px 12px;cursor:pointer;flex:1 1 210px}
+.scn b{display:block}.scn span{font-size:13px;color:#57534e}
+.scn.on{border-color:#2563eb}.scn:disabled{opacity:.55;cursor:default}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}
+section{background:#fff;border-radius:10px;padding:14px;min-height:55vh;box-shadow:0 1px 2px #0002}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#78716c;margin:0 0 10px}
+.shop{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.shop .ch{background:#232f3e;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.shop .av{width:38px;height:38px;border-radius:50%;background:#37475a;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative}
+.shop .av i{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#2ea44f;border:2px solid #232f3e}
+.shop .ch strong{display:block;font-size:15px}.shop .ch small{opacity:.8;font-size:12px}
+#chat{flex:1;background:#f7fafa;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-family:"Helvetica Neue",Arial,sans-serif}
+.shop .hint{margin:0;color:#565959}
+.shop .foot{padding:9px 14px;font-size:11.5px;color:#565959;background:#fff;border-top:1px solid #eee}
+.msg{padding:9px 12px;border-radius:14px;max-width:84%;overflow-wrap:anywhere}
+.rep{background:#fff;border:1px solid #d5d9d9;border-top-left-radius:4px;align-self:flex-start}
+.agent{background:#cce7ee;border-top-right-radius:4px;align-self:flex-end}
+.system{background:#fff;border:1px solid #d5d9d9;border-left:4px solid #f08804;max-width:100%;align-self:stretch}
+body.steps header,body.steps .fn,body.steps .shop{display:none}body.steps main{grid-template-columns:1fr}body.steps section{min-height:0}
+.step{font:13px ui-monospace,monospace;border-left:3px solid #a8a29e;padding:4px 8px;margin:6px 0;overflow-wrap:anywhere}
+.handoff{border-color:#dc2626;background:#fef2f2}.guard{border-color:#f59e0b}
+.end{border-color:#16a34a;background:#f0fdf4;font-weight:600}
+#approval{display:none;position:fixed;right:20px;bottom:20px;left:20px;margin-left:auto;background:#fff;border:2px solid #2563eb;border-radius:12px;padding:16px;max-width:380px;box-shadow:0 8px 30px #0003;z-index:5}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:0;cursor:pointer;margin-right:8px}
+.yes{background:#16a34a;color:#fff}.no{background:#e7e5e4}
+#spend{font:13px ui-monospace,monospace;margin-bottom:8px}
+#outcome{display:none;margin-top:12px;border:2px solid #16a34a;border-radius:10px;padding:12px;background:#f0fdf4}
+#outcome.warn{border-color:#dc2626;background:#fef2f2}
+@media(max-width:700px){main{grid-template-columns:1fr}section{min-height:0}#approval{right:12px;left:12px;bottom:12px;max-width:none}}
+</style></head><body>
+<header><strong><a href="/" style="text-decoration:none">Ember support agent</a></strong><span id="mode"></span></header>
+<div class="picker" id="picker">
+<button class="scn" data-s="concession"><b>Late delivery</b><span>Ember argues for a concession and asks you before accepting</span></button>
+<button class="scn" data-s="bot_check"><b>Human check appears</b><span>The chat asks for a verification check; Ember hands it to you</span></button>
+<button class="scn" data-s="limit"><b>Merchant limit reached</b><span>The merchant says no more; Ember hands it back</span></button>
+<button class="scn" data-s="ai_notice"><b>No AI agents allowed</b><span>The chat says AI agents are not allowed; Ember stops and hands it to you</span></button>
+</div>
+<main><section class="shop"><div class="ch"><div class="av">D<i></i></div><div><strong>Customer Service</strong><small>Dana, Support Associate &middot; Cartly</small></div></div><div id="chat"><p class="hint">Pick a scenario above to start.</p></div><div class="foot">Chats may be reviewed to improve our service.</div></section>
+<section><h2>Muse Ember steps</h2><div id="spend"></div><div id="steps"></div><div id="outcome"></div></section></main>
+<p class="fn" id="banner">Re-creates a real case with a scripted retailer. Muse Ember runs live in the recorded demo.</p>
+<div id="approval" role="dialog" aria-live="assertive"><strong>Approve this offer?</strong><p id="offer"></p><p id="rec" style="color:#57534e"></p>
+<button class="yes" id="yes">Approve</button><button class="no" id="no">Decline</button></div>
+<script>
+let seen=0;
+if(new URLSearchParams(location.search).get('focus')==='steps')document.body.classList.add('steps');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function add(c,t){$('steps').insertAdjacentHTML('beforeend',`<div class="${c}">${esc(t)}</div>`)}
+function reset(){$('chat').innerHTML='';$('steps').innerHTML='';$('spend').textContent='';$('outcome').style.display='none';seen=0}
+async function poll(){
+  const r=await fetch('/api/state');if(!r.ok)return;const s=await r.json();
+  $('mode').textContent=s.planner;
+  if(s.events.length<seen)reset();
+  for(const e of s.events.slice(seen)){
+    if(e.event==='line')$('chat').insertAdjacentHTML('beforeend',`<div class="msg ${e.role}">${esc(e.text)}</div>`);
+    else if(e.event==='step'&&e.tool!=='send_message')add('step',e.tool+' '+JSON.stringify(e.args));
+    else if(e.event==='handoff')add('step handoff','Handed to you: '+e.text);
+    else if(e.event==='guard')add('step guard',e.text);
+    else if(e.event==='approval')add('step',e.granted?'You approved the offer':'You declined the offer');
+    else if(e.event==='end'){add('step end',e.status+': '+e.outcome);const o=$('outcome');o.className=e.status==='resolved'?'':'warn';o.textContent=e.outcome;o.style.display='block'}
+    if(e.spend)$('spend').textContent=e.spend;
+  }
+  seen=s.events.length;
+  const a=$('approval');
+  if(s.pending){a.style.display='block';$('offer').textContent=s.pending.offer;$('offer').dataset.id=s.pending.id;$('rec').textContent=s.pending.recommendation||''}else a.style.display='none';
+  const running=s.started&&!s.finished;
+  document.querySelectorAll('.scn').forEach(b=>{b.disabled=running;b.classList.toggle('on',b.dataset.s===s.scenario)});
+}
+async function start(sc){reset();await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:sc})});poll()}
+async function answer(v){await fetch('/api/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({yes:v,offer_id:$('offer').dataset.id})});poll()}
+document.querySelectorAll('.scn').forEach(b=>b.onclick=()=>start(b.dataset.s));
+$('yes').onclick=()=>answer(true);$('no').onclick=()=>answer(false);
+setInterval(poll,500);poll();
+</script></body></html>

@@ -1,0 +1,52 @@
+app:
+  name: "support-agent"
+  display_name: "Support Agent"
+  subdomain: "support-agent"
+  domain: "support-agent.example.com"
+  type: "python"
+  framework: "stdlib"
+  repo: "https://github.com/YOUR_ORG/support-agent.git"
+
+build:
+  # Build plane: shared self-hosted GitHub Actions runner on CT 111 (label 'homelab').
+  runner_labels:
+    - self-hosted
+    - homelab
+  image: "ghcr.io/YOUR_ORG/support-agent"
+  registry: ghcr.io
+
+run:
+  # Run plane: shared Docker host VM 110, auto-updated by Watchtower.
+  host: "10.0.0.10"
+  host_vmid: 110
+  compose_file: "/opt/apps/docker-compose.yml"
+  env_file: "/opt/apps/.env.support-agent"
+  host_port: 13081
+  container_port: 8765
+  watchtower: true
+  health_endpoint: "/healthz"
+
+healthchecks:
+  upstream:
+    - "http://10.0.0.10:13081/healthz"   # run on VM 110 (port is bound to the LAN address)
+  public:
+    - "https://support-agent.example.com"                              # 302 -> Cloudflare Access when unauthenticated
+    - "https://support-agent.example.com/healthz"           # 200 with service-token headers
+
+npm:
+  forward_host: "10.0.0.10"
+  forward_port: 13081
+  websocket_support: true
+  block_exploits: true
+  hsts_enabled: true
+  ssl_forced: false        # TLS terminated at Cloudflare edge; tunnel -> NPM is plain HTTP
+
+security:
+  cloudflare_access: true  # Zero Trust app + policies in front of support-agent.example.com
+
+secrets:
+  onepassword_vault: Homelab
+  item_title: "support-agent -- Homelab Deployment"
+
+github:
+  repo: "YOUR_ORG/support-agent"

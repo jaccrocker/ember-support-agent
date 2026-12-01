@@ -1,0 +1,15 @@
+{
+  "name": "muse-ember-demo-video",
+  "private": true,
+  "scripts": {"render": "bash build-video.sh"},
+  "devDependencies": {
+    "@remotion/cli": "4.0.540",
+    "@types/react": "^19",
+    "lucide-react": "1.66.0",
+    "playwright": "1.64.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.540",
+    "typescript": "^5"
+  }
+}

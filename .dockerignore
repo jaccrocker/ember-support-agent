@@ -1,0 +1,8 @@
+.git
+.env
+.spend.json
+__pycache__
+*.pyc
+tests
+docs
+recordings

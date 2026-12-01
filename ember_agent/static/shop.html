@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Customer Service Chat</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--navy:#131a22;--navy2:#232f3e;--orange:#f08804;--btn:#ffd814;--btn2:#f7ca00;--line:#d5d9d9;--mute:#565959;--link:#007185;--bg:#eaeded}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Helvetica Neue",Arial,sans-serif;color:#0f1111;background:var(--bg)}
+.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:18px;padding:8px 18px}
+.logo{font:700 27px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.5px;position:relative;padding-bottom:7px}
+.logo:after{content:"";position:absolute;left:3px;right:6px;bottom:0;height:4px;border-radius:0 0 8px 8px;background:var(--orange)}
+.search{flex:1;display:flex;max-width:640px}
+.search div{flex:1;background:#fff;color:#767676;padding:9px 12px;border-radius:5px 0 0 5px}
+.search b{background:#febd69;width:44px;display:flex;align-items:center;justify-content:center;border-radius:0 5px 5px 0}
+.search svg{width:18px;height:18px}
+.acct{font-size:12px;line-height:1.25;white-space:nowrap}.acct strong{display:block;font-size:14px}
+.sub{background:var(--navy2);color:#fff;font-size:13.5px;padding:7px 18px;display:flex;gap:20px}
+.crumb{max-width:1100px;margin:14px auto 0;padding:0 18px;color:var(--mute);font-size:13px}
+.crumb span{color:var(--link)}
+.wrap{max-width:1100px;margin:8px auto 24px;padding:0 18px;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:18px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px}
+.card h1{font-size:21px;font-weight:500;margin:0;padding:14px 18px;border-bottom:1px solid var(--line)}
+.order{display:flex;gap:16px;padding:18px}
+.thumb{width:92px;height:92px;border-radius:8px;background:#f3f6f6;display:flex;align-items:center;justify-content:center;flex:none}
+.order h2{font-size:16px;margin:0 0 4px}
+.was{color:var(--mute);text-decoration:line-through}.now{color:#b12704;font-weight:700}
+.meta{color:var(--mute);font-size:13px;margin-top:6px}
+.help{padding:0 18px 18px}.help h3{font-size:15px;margin:16px 0 8px}
+.help ul{margin:0;padding-left:18px;color:var(--mute)}.help li{margin:5px 0}
+.chat{display:flex;flex-direction:column;height:640px;overflow:hidden;box-shadow:0 2px 6px rgba(15,17,17,.15)}
+.ch{background:var(--navy2);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.av{width:38px;height:38px;border-radius:50%;background:#37475a;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative}
+.av i{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#2ea44f;border:2px solid var(--navy2)}
+.ch strong{display:block;font-size:15px}.ch small{opacity:.8;font-size:12px}
+.log{flex:1;overflow-y:auto;padding:16px;background:#f7fafa;display:flex;flex-direction:column;gap:10px}
+.m{max-width:84%;padding:9px 12px;border-radius:14px;overflow-wrap:anywhere;font-size:14px}
+.m.rep{background:#fff;border:1px solid var(--line);border-top-left-radius:4px;align-self:flex-start}
+.m.agent{background:#cce7ee;border-top-right-radius:4px;align-self:flex-end}
+.t{font-size:11px;color:var(--mute);margin:-4px 2px 0;align-self:flex-start}.t.r{align-self:flex-end}
+.sys{align-self:stretch;text-align:center;color:var(--mute);font-size:13px}
+.verify{align-self:stretch;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.verify p{margin:0 0 10px}
+.vb{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fafafa;width:max-content}
+.vb input{width:22px;height:22px;margin:0}
+.typing{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:none;gap:4px}
+.typing b{width:7px;height:7px;border-radius:50%;background:#9aa;animation:bl 1s infinite}.typing b:nth-child(2){animation-delay:.15s}.typing b:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.end{align-self:stretch;text-align:center;background:#eef2f2;border-radius:8px;padding:9px;color:var(--mute);font-weight:600}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
+form input{flex:1;font:inherit;padding:10px 12px;border:1px solid #888c8c;border-radius:8px;min-width:0}
+form input:focus{outline:2px solid #e77600;border-color:#e77600}
+form button{font:inherit;font-weight:500;padding:0 20px;border-radius:20px;border:1px solid #fcd200;background:linear-gradient(#f7dfa5,#f0c14b);background:var(--btn);cursor:pointer}
+form button:hover{background:var(--btn2)}form button:disabled,form input:disabled{opacity:.55;cursor:default}
+.foot{padding:7px 14px;font-size:11px;color:var(--mute);background:#fff;border-top:1px solid #eee}
+.note{max-width:1100px;margin:0 auto 24px;padding:0 18px;font-size:12px;color:var(--mute)}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><div class="logo">cartly</div>
+<div class="search"><div>Search cartly</div><b><svg viewBox="0 0 24 24" fill="none" stroke="#131a22" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/></svg></b></div>
+<div class="acct">Hello, Alex<strong>Account &amp; Lists</strong></div><div class="acct">Returns<strong>&amp; Orders</strong></div><div class="acct"><strong>Cart</strong></div></div>
+<div class="sub"><span>All</span><span>Today's Deals</span><span>Customer Service</span><span>Registry</span><span>Gift Cards</span></div>
+<div class="crumb"><span>Your Account</span> &rsaquo; <span>Your Orders</span> &rsaquo; Customer Service</div>
+<div class="wrap">
+<div class="card"><h1>Your order has a delivery problem</h1>
+<div class="order"><div class="thumb"><svg width="60" height="60" viewBox="0 0 60 60" fill="none"><rect x="14" y="10" width="32" height="42" rx="6" fill="#fff" stroke="#9aa6a6" stroke-width="2"/><ellipse cx="30" cy="10" rx="16" ry="5" fill="#e9eeee" stroke="#9aa6a6" stroke-width="2"/><path d="M14 24h32M14 38h32" stroke="#c9d3d3" stroke-width="2"/></svg></div>
+<div><h2>Paper towels, 12 rolls</h2><div><span class="was">Today by 10 PM</span> &nbsp;<span class="now">Now arriving tomorrow</span></div>
+<div class="meta">Order CTL-000412 &middot; Fast delivery &middot; Shipping fee refunded</div></div></div>
+<div class="help"><h3>Other ways we can help</h3><ul><li>Track your package</li><li>Return or replace items</li><li>Change delivery instructions</li></ul></div></div>
+<div class="card chat"><div class="ch"><div class="av">D<i></i></div><div><strong>Customer Service</strong><small>Dana, Support Associate &middot; Online</small></div></div>
+<div class="log" id="log" role="log" aria-label="Conversation"></div>
+<form id="f" autocomplete="off"><input id="m" aria-label="Type your message" placeholder="Type your message" disabled><button id="s" type="submit" disabled>Send</button></form>
+<div class="foot">Chats may be reviewed to improve our service.</div></div>
+</div>
+<div class="note">Cartly is a fictional retailer built for the Ember Support Agent demo. This page is a scripted mock and is not connected to any real store.</div>
+<script>
+const $=id=>document.getElementById(id), q=new URLSearchParams(location.search);
+const tok=q.get('t')||sessionStorage.t||(sessionStorage.t=Math.random().toString(36).slice(2,14)+Date.now().toString(36));
+const sc=q.get('scenario')||'concession', seed=+(q.get('seed')||7);
+const log=$('log'); let shown=0, busy=false, ended=false, typing;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clock=()=>new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+function bubble(l){
+  if(l.role==='system'){
+    const raw=l.text.replace(/\s*\[CAPTCHA\]/,'');
+    const d=document.createElement('div');d.className='verify';
+    d.innerHTML='<p></p><div class="vb" aria-hidden="true"><input type="checkbox"> <span>Confirm you are a person</span></div>';
+    d.querySelector('p').textContent=raw;log.append(d);return}
+  const d=document.createElement('div');d.className='m '+l.role;d.textContent=l.text;log.append(d);
+  const t=document.createElement('div');t.className='t'+(l.role==='agent'?' r':'');t.setAttribute('aria-hidden','true');
+  t.textContent=(l.role==='agent'?'You':'Dana')+' · '+clock();log.append(t);
+}
+function typingOn(on){
+  if(!typing){typing=document.createElement('div');typing.className='typing';typing.innerHTML='<b></b><b></b><b></b><span class="sr">Dana is typing</span>'}
+  if(on){typing.style.display='flex';log.append(typing)}else typing.style.display='none';
+  log.scrollTop=log.scrollHeight;
+}
+async function reveal(lines,closed){
+  for(const l of lines.slice(shown)){
+    if(l.role!=='agent'){typingOn(true);await sleep(1100+Math.min(l.text.length,160)*9);typingOn(false)}
+    bubble(l);shown++;log.scrollTop=log.scrollHeight;
+  }
+  if(closed&&!ended){ended=true;const e=document.createElement('div');e.className='end';e.textContent='This chat has ended.';log.append(e);$('m').disabled=$('s').disabled=true}
+}
+async function post(path,body){const r=await fetch('/shop/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:tok,...body})});return r.json()}
+(async()=>{
+  const r=await post('open',{scenario:sc,seed});
+  await reveal(r.lines,r.closed);
+  $('m').disabled=$('s').disabled=ended;if(!ended)$('m').focus();
+})();
+$('f').onsubmit=async e=>{
+  e.preventDefault();const text=$('m').value.trim();if(!text||busy||ended)return;
+  busy=true;$('m').value='';$('m').disabled=$('s').disabled=true;
+  const r=await post('send',{text});
+  await reveal(r.lines,r.closed);
+  busy=false;if(!ended){$('m').disabled=$('s').disabled=false;$('m').focus()}
+};
+</script></body></html>

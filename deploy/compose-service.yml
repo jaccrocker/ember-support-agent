@@ -1,0 +1,22 @@
+# Service block for support-agent -- insert into /opt/apps/docker-compose.yml on VM 110 (10.0.0.10),
+# at the end of `services:` (above the top-level `volumes:` key), not at the end of the file.
+# Indent must match the other entries under `services:` (2 spaces). Validate with:
+#   docker compose -f /opt/apps/docker-compose.yml config -q
+  support-agent:
+    image: ghcr.io/YOUR_ORG/support-agent:latest
+    container_name: support-agent
+    ports:
+      # Bound to the VM's LAN address only (never 0.0.0.0); add 13081 to the origin lockdown PORTS list.
+      - "10.0.0.10:13081:8765"
+    env_file:
+      - .env.support-agent
+    labels:
+      # Watchtower auto-pulls new :latest images for this container.
+      - "com.centurylinklabs.watchtower.enable=true"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8765/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

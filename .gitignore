@@ -1,0 +1,9 @@
+.env
+.spend.json
+__pycache__/
+*.pyc
+.venv/
+recordings/
+private/
+private/docs/SUBMISSION_ANSWERS.md
+.spend.json.lock
